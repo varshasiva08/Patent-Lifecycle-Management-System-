@@ -128,5 +128,3 @@ patent-lifecycle-management/
 
 ---
 
-## Authors
-PES1UG23CS555 & PES1UG23CS549 — DBMS Course Project

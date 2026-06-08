@@ -42,8 +42,7 @@ CREATE TABLE Patents (
     Final_Review_Date    DATE         DEFAULT NULL
 );
 
--- BUG FIX: original app.py referenced "Patent_Costs" but schema defined "Costs"
--- Standardised to Costs with ON DELETE CASCADE
+
 CREATE TABLE Costs (
     Cost_ID   INT            PRIMARY KEY AUTO_INCREMENT,
     P_ID      INT            NOT NULL,
@@ -164,7 +163,7 @@ INSERT INTO Patents_Opposition (Email, Patent_Title, O_Date, Reason) VALUES
 ('jane.smith@email.com','Quantum Entanglement Communication System', '2025-06-01', 'The invention is obvious given existing literature in the field.');
 
 
--- ─── TRIGGER ──────────────────────────────────────────────────────────────────
+--TRIGGER --
 
 DELIMITER $$
 CREATE TRIGGER after_patent_status_update
@@ -179,7 +178,7 @@ END$$
 DELIMITER ;
 
 
--- ─── FUNCTION ─────────────────────────────────────────────────────────────────
+--  FUNCTION --
 
 DELIMITER $$
 CREATE FUNCTION GetPatentAge(filing_date DATE)
@@ -193,8 +192,7 @@ END$$
 DELIMITER ;
 
 
--- ─── STORED PROCEDURE ─────────────────────────────────────────────────────────
-
+-- STORED PROCEDURE--
 DELIMITER $$
 CREATE PROCEDURE GetPatentsByDomain(IN domain_name VARCHAR(100))
 BEGIN
@@ -206,7 +204,7 @@ END$$
 DELIMITER ;
 
 
--- ─── EXAMPLE QUERIES ──────────────────────────────────────────────────────────
+-- EXAMPLE QUERIES --
 
 -- 1. Nested Query: reviewers who reviewed a Granted patent
 SELECT DISTINCT R.R_ID, R.Name, R.Email

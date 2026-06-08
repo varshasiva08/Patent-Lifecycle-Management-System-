@@ -6,22 +6,22 @@ import plotly.express as px
 import plotly.graph_objects as go
 from datetime import date, datetime
 import re
-
+ 
 # ─── Page Config ────────────────────────────────────────────────────────────
-
+ 
 st.set_page_config(
     page_title="PatentOS — Lifecycle Management",
     page_icon="🏛",
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
+ 
 # ─── Custom CSS ─────────────────────────────────────────────────────────────
-
+ 
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
-
+ 
 :root {
     --navy: #0d1b2a;
     --navy-mid: #1b2d40;
@@ -37,16 +37,16 @@ st.markdown("""
     --warning: #e8a24a;
     --info: #5ba4cf;
 }
-
+ 
 html, body, [class*="css"] {
     font-family: 'DM Sans', sans-serif;
 }
-
+ 
 /* Global background */
 .stApp {
     background: linear-gradient(160deg, #0a1520 0%, #0d1b2a 50%, #0a1118 100%);
 }
-
+ 
 /* Sidebar */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0d1b2a 0%, #0a1520 100%) !important;
@@ -57,14 +57,14 @@ section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span {
     color: var(--text-primary) !important;
 }
-
+ 
 /* Headers */
 h1, h2, h3 {
     font-family: 'Playfair Display', serif !important;
     color: var(--text-primary) !important;
 }
 h1 { color: var(--accent) !important; letter-spacing: -0.5px; }
-
+ 
 /* Metric cards */
 [data-testid="stMetric"] {
     background: linear-gradient(135deg, var(--surface) 0%, var(--surface-raised) 100%);
@@ -79,7 +79,7 @@ h1 { color: var(--accent) !important; letter-spacing: -0.5px; }
 }
 [data-testid="stMetricLabel"] { color: var(--text-muted) !important; font-size: 0.78rem !important; text-transform: uppercase; letter-spacing: 1px; }
 [data-testid="stMetricValue"] { color: var(--accent) !important; font-family: 'Playfair Display', serif !important; font-size: 2rem !important; }
-
+ 
 /* Buttons */
 .stButton > button {
     background: linear-gradient(135deg, #c8a96e 0%, #a8893e 100%) !important;
@@ -96,13 +96,13 @@ h1 { color: var(--accent) !important; letter-spacing: -0.5px; }
     transform: translateY(-1px) !important;
     box-shadow: 0 6px 20px rgba(200,169,110,0.35) !important;
 }
-
+ 
 /* Danger button override for delete */
 .danger-zone .stButton > button {
     background: linear-gradient(135deg, #e05c5c 0%, #b03030 100%) !important;
     color: white !important;
 }
-
+ 
 /* Form inputs */
 .stTextInput > div > div > input,
 .stTextArea > div > div > textarea,
@@ -117,20 +117,20 @@ h1 { color: var(--accent) !important; letter-spacing: -0.5px; }
     border-color: var(--accent) !important;
     box-shadow: 0 0 0 2px rgba(200,169,110,0.18) !important;
 }
-
+ 
 /* Dataframe */
 [data-testid="stDataFrame"] {
     border: 1px solid var(--border) !important;
     border-radius: 10px !important;
     overflow: hidden;
 }
-
+ 
 /* Success / error / info / warning */
 .stSuccess { background: rgba(76,175,125,0.12) !important; border-left: 3px solid var(--success) !important; border-radius: 8px !important; }
 .stError   { background: rgba(224, 92, 92,0.12) !important; border-left: 3px solid var(--danger) !important;  border-radius: 8px !important; }
 .stWarning { background: rgba(232,162, 74,0.12) !important; border-left: 3px solid var(--warning) !important; border-radius: 8px !important; }
 .stInfo    { background: rgba( 91,164,207,0.10) !important; border-left: 3px solid var(--info) !important;    border-radius: 8px !important; }
-
+ 
 /* Sidebar buttons */
 section[data-testid="stSidebar"] .stButton > button {
     background: transparent !important;
@@ -147,7 +147,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     transform: none !important;
     box-shadow: none !important;
 }
-
+ 
 /* Section card helper */
 .card {
     background: var(--surface);
@@ -156,7 +156,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     padding: 1.5rem;
     margin-bottom: 1.25rem;
 }
-
+ 
 /* Badge */
 .badge {
     display: inline-block;
@@ -171,10 +171,10 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 .badge-pending  { background: rgba(232,162, 74,0.18); color: #e8a24a; border: 1px solid rgba(232,162,74,0.3); }
 .badge-expired  { background: rgba(224, 92, 92,0.18); color: #e05c5c; border: 1px solid rgba(224,92,92,0.3); }
 .badge-review   { background: rgba( 91,164,207,0.18); color: #5ba4cf; border: 1px solid rgba(91,164,207,0.3); }
-
+ 
 /* Divider */
 .styled-hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
-
+ 
 /* Sidebar brand */
 .sidebar-brand {
     font-family: 'Playfair Display', serif;
@@ -190,7 +190,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     text-transform: uppercase;
     letter-spacing: 1.5px;
 }
-
+ 
 /* Tabs */
 .stTabs [data-baseweb="tab-list"] {
     background: var(--surface) !important;
@@ -207,7 +207,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     border-bottom: 2px solid var(--accent) !important;
     background: transparent !important;
 }
-
+ 
 /* Expander */
 .streamlit-expanderHeader {
     background: var(--surface) !important;
@@ -217,10 +217,10 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 }
 </style>
 """, unsafe_allow_html=True)
-
-
+ 
+ 
 # ─── Session State Init ──────────────────────────────────────────────────────
-
+ 
 def init_state():
     ss = st.session_state
     ss.setdefault("logged_in", False)
@@ -232,12 +232,12 @@ def init_state():
     ss.setdefault("show_rev_register", False)
     ss.setdefault("show_opposition", False)
     ss.setdefault("_guest_page", None)
-
+ 
 init_state()
-
-
+ 
+ 
 # ─── DB Connection ───────────────────────────────────────────────────────────
-
+ 
 def get_db_connection():
     try:
         conn = mysql.connector.connect(
@@ -252,10 +252,10 @@ def get_db_connection():
     except Error as e:
         st.error(f"⚠️ Database connection failed: {e}")
         return None
-
-
+ 
+ 
 # ─── Query Helpers ───────────────────────────────────────────────────────────
-
+ 
 def df_from_query(conn, query, params=None, columns=None):
     try:
         cur = conn.cursor()
@@ -270,44 +270,44 @@ def df_from_query(conn, query, params=None, columns=None):
     except Exception as e:
         st.error(f"Query error: {e}")
         return pd.DataFrame()
-
+ 
 def get_total_patents(conn):
     cur = conn.cursor(); cur.execute("SELECT COUNT(*) FROM Patents"); return cur.fetchone()[0]
-
+ 
 def get_active_patents(conn):
     cur = conn.cursor(); cur.execute("SELECT COUNT(*) FROM Patents WHERE Status='Granted'"); return cur.fetchone()[0]
-
+ 
 def get_expired_patents(conn):
     cur = conn.cursor(); cur.execute("SELECT COUNT(*) FROM Patents WHERE Status='Expired'"); return cur.fetchone()[0]
-
+ 
 def get_upcoming_renewals(conn):
     cur = conn.cursor()
     cur.execute("""SELECT COUNT(*) FROM Renewals
         WHERE Expiry_Date > CURDATE() AND Expiry_Date <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)""")
     return cur.fetchone()[0]
-
+ 
 def get_pending_count(conn):
     cur = conn.cursor(); cur.execute("SELECT COUNT(*) FROM Patents WHERE Status='Pending'"); return cur.fetchone()[0]
-
+ 
 def get_domains(conn):
     cur = conn.cursor()
     cur.execute("SELECT DISTINCT Domain FROM Patents WHERE Domain IS NOT NULL AND Domain != '' ORDER BY Domain")
     return [r[0] for r in cur.fetchall()]
-
+ 
 def get_patent_list(conn):
     cur = conn.cursor(dictionary=True)
     cur.execute("SELECT P_ID, Title, Filing_Date, Domain, Status, Patent_Type, Appl_Name FROM Patents ORDER BY Filing_Date DESC")
     return cur.fetchall()
-
+ 
 def validate_email(email: str) -> bool:
     return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email.strip()))
-
+ 
 def validate_phone(phone: str) -> bool:
     return bool(re.match(r"^[\d\s\-\+\(\)]{7,20}$", phone.strip())) if phone.strip() else True
-
-
+ 
+ 
 # ─── Status Badge ────────────────────────────────────────────────────────────
-
+ 
 def status_badge(status):
     cls_map = {
         "Granted": "badge-granted", "Expired": "badge-expired",
@@ -317,20 +317,30 @@ def status_badge(status):
     }
     cls = cls_map.get(status, "badge-pending")
     return f'<span class="badge {cls}">{status}</span>'
-
-
+ 
+ 
 # ─── Sidebar Helpers ─────────────────────────────────────────────────────────
-
+ 
 def sidebar_brand(subtitle=""):
     st.sidebar.markdown(f"""
     <div class="sidebar-brand">🏛 PatentOS</div>
     <div class="sidebar-sub">{subtitle or "Patent Lifecycle System"}</div>
     <hr style="border-color: var(--border); margin: 0.75rem 0 1rem;">
     """, unsafe_allow_html=True)
-
-
+ 
+ 
 # ─── GUEST SHELL ─────────────────────────────────────────────────────────────
-
+ 
+def clear_guest_nav():
+    """Reset all guest navigation flags before switching pages.
+    Without this, the old flag stays True and the previous page keeps rendering."""
+    st.session_state.show_inv_register = False
+    st.session_state.show_rev_register = False
+    st.session_state.show_opposition   = False
+    st.session_state.show_login        = False
+    st.session_state._guest_page       = None
+ 
+ 
 def render_guest_shell(conn):
     sidebar_brand("Public Access")
     with st.sidebar:
@@ -338,30 +348,44 @@ def render_guest_shell(conn):
         st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
         st.markdown("**Quick Actions**")
         if st.button("👨‍🔬 Register as Inventor"):
-            st.session_state.show_inv_register = True; st.rerun()
+            clear_guest_nav(); st.session_state.show_inv_register = True; st.rerun()
         if st.button("⚖️ Register as Reviewer"):
-            st.session_state.show_rev_register = True; st.rerun()
+            clear_guest_nav(); st.session_state.show_rev_register = True; st.rerun()
         if st.button("🗣️ File an Opposition"):
-            st.session_state.show_opposition = True; st.rerun()
-
+            clear_guest_nav(); st.session_state.show_opposition = True; st.rerun()
+ 
         st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
         st.markdown("**DB Features (Guest)**")
         if st.button("🔢 Patent Age Calculator"):
-            st.session_state._guest_page = "age_calc"; st.rerun()
+            clear_guest_nav(); st.session_state._guest_page = "age_calc"; st.rerun()
         if st.button("📂 Patents by Domain (Procedure)"):
-            st.session_state._guest_page = "domain_proc"; st.rerun()
+            clear_guest_nav(); st.session_state._guest_page = "domain_proc"; st.rerun()
         if st.button("🔗 Join Query Viewer"):
-            st.session_state._guest_page = "join_view"; st.rerun()
+            clear_guest_nav(); st.session_state._guest_page = "join_view"; st.rerun()
         if st.button("🧩 Nested Query Viewer"):
-            st.session_state._guest_page = "nested_view"; st.rerun()
+            clear_guest_nav(); st.session_state._guest_page = "nested_view"; st.rerun()
         if st.button("📈 Aggregate Query Viewer"):
-            st.session_state._guest_page = "agg_view"; st.rerun()
-
+            clear_guest_nav(); st.session_state._guest_page = "agg_view"; st.rerun()
+ 
         st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
         if st.button("🔐 Login"):
-            st.session_state.show_login = True; st.rerun()
-
-    # Routing
+            clear_guest_nav(); st.session_state.show_login = True; st.rerun()
+ 
+    # When the user clicks Home or Public Stats while a sub-page is open,
+    # clear all flags so the radio always wins.
+    any_subpage_active = (
+        st.session_state.show_inv_register or st.session_state.show_rev_register
+        or st.session_state.show_opposition or st.session_state.show_login
+        or st.session_state._guest_page is not None
+    )
+    prev_view = st.session_state.get("_guest_radio_prev", view)
+    if view != prev_view and any_subpage_active:
+        st.session_state["_guest_radio_prev"] = view
+        clear_guest_nav()
+        st.rerun()
+    st.session_state["_guest_radio_prev"] = view
+ 
+    # Routing — flags take priority over radio selection
     if st.session_state.show_inv_register:
         render_inventor_register(conn); return
     if st.session_state.show_rev_register:
@@ -370,22 +394,22 @@ def render_guest_shell(conn):
         render_public_opposition(conn); return
     if st.session_state.show_login:
         render_login(conn); return
-
+ 
     gp = st.session_state._guest_page
     if gp == "age_calc":      age_calculator_ui(conn, allow_inventor=False); return
     if gp == "domain_proc":   domain_procedure_ui(conn); return
     if gp == "join_view":     join_query_view(conn); return
     if gp == "nested_view":   nested_query_view(conn); return
     if gp == "agg_view":      aggregate_query_view(conn); return
-
+ 
     if "Home" in view:
         render_home_page()
     else:
         render_public_stats(conn)
-
-
+ 
+ 
 # ─── HOME PAGE ───────────────────────────────────────────────────────────────
-
+ 
 def render_home_page():
     st.markdown("""
     <h1 style="font-size:2.8rem; margin-bottom:0.3rem;">PatentOS</h1>
@@ -393,7 +417,7 @@ def render_home_page():
         Patent Lifecycle Management System — From filing to grant, renewals and beyond.
     </p>
     """, unsafe_allow_html=True)
-
+ 
     col1, col2, col3 = st.columns(3)
     with col1:
         st.markdown("""<div class="card">
@@ -410,7 +434,7 @@ def render_home_page():
         <h3 style="color:#c8a96e; font-size:1.1rem;">🏛 Admin Control</h3>
         <p style="color:#8899aa; font-size:0.88rem; margin:0;">Administrators oversee the entire lifecycle, manage renewals, costs, and audit trails.</p>
         </div>""", unsafe_allow_html=True)
-
+ 
     st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
     st.markdown("""
     <p style="color:#8899aa; font-size:0.9rem;">
@@ -419,25 +443,25 @@ def render_home_page():
     <b style="color:#c8a96e;">public stats & DB features</b> without signing in.
     </p>
     """, unsafe_allow_html=True)
-
-
+ 
+ 
 # ─── PUBLIC STATS ────────────────────────────────────────────────────────────
-
+ 
 def render_public_stats(conn):
     st.markdown("<h1>Public Patent Statistics</h1>", unsafe_allow_html=True)
-
+ 
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Total Patents",      get_total_patents(conn))
     c2.metric("Granted",            get_active_patents(conn))
     c3.metric("Expired",            get_expired_patents(conn))
     c4.metric("Pending",            get_pending_count(conn))
     c5.metric("Renewals Due (30d)", get_upcoming_renewals(conn))
-
+ 
     st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
     df_dom  = df_from_query(conn, "SELECT Domain, COUNT(*) AS Count FROM Patents WHERE Domain IS NOT NULL GROUP BY Domain", columns=["Domain","Count"])
     df_type = df_from_query(conn, "SELECT Patent_Type, COUNT(*) AS Count FROM Patents GROUP BY Patent_Type", columns=["Type","Count"])
     df_stat = df_from_query(conn, "SELECT Status, COUNT(*) AS Count FROM Patents GROUP BY Status", columns=["Status","Count"])
-
+ 
     c1, c2 = st.columns(2)
     with c1:
         if not df_dom.empty:
@@ -459,7 +483,7 @@ def render_public_stats(conn):
             st.plotly_chart(fig2, use_container_width=True)
         else:
             st.info("No status data available yet.")
-
+ 
     # Timeline chart — patents filed over time
     df_time = df_from_query(conn, "SELECT DATE_FORMAT(Filing_Date,'%Y-%m') AS Month, COUNT(*) AS Count FROM Patents GROUP BY Month ORDER BY Month")
     if not df_time.empty and len(df_time) > 1:
@@ -470,10 +494,10 @@ def render_public_stats(conn):
                            xaxis=dict(gridcolor="rgba(200,169,110,0.1)"),
                            yaxis=dict(gridcolor="rgba(200,169,110,0.1)"))
         st.plotly_chart(fig3, use_container_width=True)
-
-
+ 
+ 
 # ─── REGISTER INVENTOR ───────────────────────────────────────────────────────
-
+ 
 def render_inventor_register(conn):
     st.markdown("<h1>Register as Inventor</h1>", unsafe_allow_html=True)
     with st.form("inv_reg", clear_on_submit=False):
@@ -485,12 +509,12 @@ def render_inventor_register(conn):
         pw     = c1.text_input("Password *", type="password")
         pw2    = c2.text_input("Confirm Password *", type="password")
         submitted = st.form_submit_button("Create Inventor Account", use_container_width=True)
-
+ 
     if not submitted:
-        if st.button("← Back"):
-            st.session_state.show_inv_register = False; st.rerun()
+        if st.button("← Back", key="inv_back"):
+            clear_guest_nav(); st.rerun()
         return
-
+ 
     # Validation
     errors = []
     if not name.strip():      errors.append("Full Name is required.")
@@ -500,11 +524,11 @@ def render_inventor_register(conn):
     elif len(pw) < 6:         errors.append("Password must be at least 6 characters.")
     elif pw != pw2:           errors.append("Passwords do not match.")
     if phone and not validate_phone(phone): errors.append("Phone number format is invalid.")
-
+ 
     if errors:
         for e in errors: st.error(e)
         return
-
+ 
     try:
         cur = conn.cursor()
         cur.execute("SELECT COUNT(*) FROM Inventors WHERE Email=%s", (email.strip(),))
@@ -517,15 +541,15 @@ def render_inventor_register(conn):
         )
         conn.commit()
         st.success(f"✅ Account created for **{name.strip()}**! You can now log in from the sidebar.")
-        st.session_state.show_inv_register = False
+        clear_guest_nav()
         st.rerun()
     except Exception as e:
         conn.rollback()
         st.error(f"Registration failed: {e}")
-
-
+ 
+ 
 # ─── REGISTER REVIEWER ───────────────────────────────────────────────────────
-
+ 
 def render_reviewer_register(conn):
     st.markdown("<h1>Register as Reviewer</h1>", unsafe_allow_html=True)
     with st.form("rev_reg", clear_on_submit=False):
@@ -537,12 +561,12 @@ def render_reviewer_register(conn):
         pw          = c1.text_input("Password *", type="password")
         pw2         = c2.text_input("Confirm Password *", type="password")
         submitted   = st.form_submit_button("Create Reviewer Account", use_container_width=True)
-
+ 
     if not submitted:
-        if st.button("← Back"):
-            st.session_state.show_rev_register = False; st.rerun()
+        if st.button("← Back", key="rev_back"):
+            clear_guest_nav(); st.rerun()
         return
-
+ 
     errors = []
     if not name.strip():        errors.append("Full Name is required.")
     if not designation.strip(): errors.append("Designation is required.")
@@ -551,11 +575,11 @@ def render_reviewer_register(conn):
     if not pw:                  errors.append("Password is required.")
     elif len(pw) < 6:           errors.append("Password must be at least 6 characters.")
     elif pw != pw2:             errors.append("Passwords do not match.")
-
+ 
     if errors:
         for e in errors: st.error(e)
         return
-
+ 
     try:
         cur = conn.cursor()
         cur.execute("SELECT COUNT(*) FROM Reviewers WHERE Email=%s", (email.strip(),))
@@ -568,19 +592,19 @@ def render_reviewer_register(conn):
         )
         conn.commit()
         st.success(f"✅ Reviewer account created for **{name.strip()}**! You can now log in.")
-        st.session_state.show_rev_register = False
+        clear_guest_nav()
         st.rerun()
     except Exception as e:
         conn.rollback()
         st.error(f"Registration failed: {e}")
-
-
+ 
+ 
 # ─── PUBLIC OPPOSITION ───────────────────────────────────────────────────────
-
+ 
 def render_public_opposition(conn):
     st.markdown("<h1>File a Patent Opposition</h1>", unsafe_allow_html=True)
     st.info("🔔 Oppositions are publicly recorded and reviewed by administrators.")
-
+ 
     # Show existing patents for reference
     with st.expander("📋 Browse granted patents to identify the correct title"):
         df_p = df_from_query(conn, "SELECT P_ID, Title, Domain, Filing_Date FROM Patents WHERE Status='Granted' ORDER BY Title")
@@ -588,30 +612,30 @@ def render_public_opposition(conn):
             st.dataframe(df_p, use_container_width=True, hide_index=True)
         else:
             st.info("No granted patents found.")
-
+ 
     with st.form("opp_form", clear_on_submit=False):
         email         = st.text_input("Your Email Address *")
         patent_title  = st.text_input("Patent Title (exact) *")
         reason        = st.text_area("Grounds for Opposition *", height=140,
                                      placeholder="Describe prior art, obviousness, or other grounds…")
         submitted     = st.form_submit_button("Submit Opposition", use_container_width=True)
-
+ 
     if not submitted:
-        if st.button("← Back"):
-            st.session_state.show_opposition = False; st.rerun()
+        if st.button("← Back", key="opp_back"):
+            clear_guest_nav(); st.rerun()
         return
-
+ 
     errors = []
     if not email.strip():         errors.append("Email is required.")
     elif not validate_email(email): errors.append("Please enter a valid email address.")
     if not patent_title.strip():  errors.append("Patent title is required.")
     if not reason.strip():        errors.append("Reason / details are required.")
     elif len(reason.strip()) < 20: errors.append("Please provide at least 20 characters explaining your grounds.")
-
+ 
     if errors:
         for e in errors: st.error(e)
         return
-
+ 
     try:
         cur = conn.cursor()
         cur.execute(
@@ -620,15 +644,15 @@ def render_public_opposition(conn):
         )
         conn.commit()
         st.success("✅ Opposition submitted successfully. An administrator will review your case.")
-        st.session_state.show_opposition = False
+        clear_guest_nav()
         st.rerun()
     except Exception as e:
         conn.rollback()
         st.error(f"Failed to submit opposition: {e}")
-
-
+ 
+ 
 # ─── LOGIN ───────────────────────────────────────────────────────────────────
-
+ 
 def render_login(conn):
     st.markdown("<h1>Sign In</h1>", unsafe_allow_html=True)
     col, _ = st.columns([1.2, 1])
@@ -638,15 +662,15 @@ def render_login(conn):
             email    = st.text_input("Email Address")
             password = st.text_input("Password", type="password")
             submitted = st.form_submit_button("Sign In", use_container_width=True)
-
+ 
     if not submitted:
-        if st.button("← Back to Guest"):
-            st.session_state.show_login = False; st.rerun()
+        if st.button("← Back to Guest", key="login_back"):
+            clear_guest_nav(); st.rerun()
         return
-
+ 
     if not email or not password:
         st.error("Email and password are required."); return
-
+ 
     try:
         if role == "Admin":
             if email.strip() == "admin@system.com" and password == "admin123":
@@ -656,7 +680,7 @@ def render_login(conn):
             else:
                 st.error("Invalid admin credentials.")
             return
-
+ 
         table = "Inventors" if role == "Inventor" else "Reviewers"
         id_col = "I_ID"     if role == "Inventor" else "R_ID"
         cur = conn.cursor(dictionary=True)
@@ -669,13 +693,13 @@ def render_login(conn):
         st.session_state.update(logged_in=True, role=role, user_id=row[id_col],
                                  username=row["Name"], show_login=False)
         st.success(f"Welcome back, {row['Name']}!"); st.rerun()
-
+ 
     except Exception as e:
         st.error(f"Login error: {e}")
-
-
+ 
+ 
 # ─── LOGGED-IN SHELL ─────────────────────────────────────────────────────────
-
+ 
 def render_logged_in_shell(conn):
     role = st.session_state.role
     sidebar_brand(f"{role} Portal")
@@ -683,7 +707,7 @@ def render_logged_in_shell(conn):
         st.markdown(f"**👤 {st.session_state.username}**")
         st.caption(f"Role: {role}")
         st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
-
+ 
         if role == "Admin":
             page = st.radio("Navigate", [
                 "📊 Overview", "👥 Manage Users", "📋 Assign Reviewers",
@@ -699,9 +723,9 @@ def render_logged_in_shell(conn):
             page = st.radio("Navigate", [
                 "📊 Reviewer Overview", "📬 Assigned Reviews", "📜 Review History"
             ], label_visibility="collapsed")
-
+ 
         st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
-
+ 
         # Shared query tools for logged-in users
         st.markdown("**DB Feature Demos**")
         if st.button("📂 Patents by Domain"):
@@ -712,18 +736,26 @@ def render_logged_in_shell(conn):
             st.session_state._guest_page = "nested_view"; st.rerun()
         if st.button("📈 Aggregate Query"):
             st.session_state._guest_page = "agg_view"; st.rerun()
-
+ 
         st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
         if st.button("🚪 Logout"):
             logout(); st.rerun()
-
-    # DB feature pages (reachable from sidebar quick buttons)
+ 
+    # DB feature pages (reachable from sidebar quick buttons).
+    # If the user clicks the role-page radio while a DB feature is open, clear it.
+    prev_role_page = st.session_state.get("_role_page_prev", None)
+    if page != prev_role_page and st.session_state._guest_page is not None:
+        st.session_state["_role_page_prev"] = page
+        st.session_state._guest_page = None
+        st.rerun()
+    st.session_state["_role_page_prev"] = page
+ 
     gp = st.session_state._guest_page
     if gp == "domain_proc":  domain_procedure_ui(conn); return
     if gp == "join_view":    join_query_view(conn); return
     if gp == "nested_view":  nested_query_view(conn); return
     if gp == "agg_view":     aggregate_query_view(conn); return
-
+ 
     if role == "Admin":
         if   "Overview"    in page: admin_overview(conn)
         elif "Manage Users" in page: admin_manage_users(conn)
@@ -741,24 +773,24 @@ def render_logged_in_shell(conn):
         if   "Overview"    in page: reviewer_overview(conn)
         elif "Assigned"    in page: reviewer_assigned_reviews(conn)
         else:                       reviewer_history(conn)
-
-
+ 
+ 
 # ─── ADMIN: OVERVIEW ─────────────────────────────────────────────────────────
-
+ 
 def admin_overview(conn):
     st.markdown("<h1>Admin Dashboard</h1>", unsafe_allow_html=True)
-
+ 
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Total Patents",      get_total_patents(conn))
     c2.metric("Granted",            get_active_patents(conn))
     c3.metric("Expired",            get_expired_patents(conn))
     c4.metric("Pending",            get_pending_count(conn))
     c5.metric("Renewals Due (30d)", get_upcoming_renewals(conn))
-
+ 
     st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
-
+ 
     tab1, tab2, tab3, tab4 = st.tabs(["📋 Patents", "👥 Reviewer Performance", "🗣️ Oppositions", "📊 Analytics"])
-
+ 
     with tab1:
         st.caption("Edit cells and click **Save Changes** to update the database.")
         cur = conn.cursor(dictionary=True)
@@ -791,7 +823,7 @@ def admin_overview(conn):
             except Exception as e:
                 conn.rollback()
                 st.error(f"Save failed: {e}")
-
+ 
     with tab2:
         df_work = df_from_query(conn, """
             SELECT R.R_ID, R.Name, R.Email, R.Designation,
@@ -816,7 +848,7 @@ def admin_overview(conn):
             st.dataframe(df_work, use_container_width=True, hide_index=True)
         else:
             st.info("No reviewer assignments yet.")
-
+ 
     with tab3:
         df_opp = df_from_query(conn, """
             SELECT O_ID, Email, Patent_Title, O_Date, Reason
@@ -826,25 +858,25 @@ def admin_overview(conn):
             st.dataframe(df_opp, use_container_width=True, hide_index=True)
         else:
             st.info("No oppositions filed yet.")
-
+ 
     with tab4:
         render_public_stats(conn)
-
-
+ 
+ 
 # ─── ADMIN: MANAGE USERS (NEW) ───────────────────────────────────────────────
-
+ 
 def admin_manage_users(conn):
     st.markdown("<h1>Manage Users</h1>", unsafe_allow_html=True)
-
+ 
     tab1, tab2 = st.tabs(["👨‍🔬 Inventors", "⚖️ Reviewers"])
-
+ 
     with tab1:
         df_inv = df_from_query(conn, "SELECT I_ID, Name, Organization, Email, Phone_No FROM Inventors ORDER BY I_ID")
         if not df_inv.empty:
             st.dataframe(df_inv, use_container_width=True, hide_index=True)
         else:
             st.info("No inventors registered.")
-
+ 
     with tab2:
         df_rev = df_from_query(conn, "SELECT R_ID, Name, Designation, Organisation, Email, Is_Active FROM Reviewers ORDER BY R_ID")
         if not df_rev.empty:
@@ -863,32 +895,32 @@ def admin_manage_users(conn):
                     conn.rollback(); st.error(f"Update failed: {e}")
         else:
             st.info("No reviewers registered.")
-
-
+ 
+ 
 # ─── ADMIN: ASSIGN REVIEWERS ─────────────────────────────────────────────────
-
+ 
 def admin_assign_reviewers(conn):
     st.markdown("<h1>Assign Reviewers to Patent</h1>", unsafe_allow_html=True)
-
+ 
     patents = get_patent_list(conn)
     if not patents:
         st.info("No patents in the system."); return
-
+ 
     patent_map = {f"[{p['Status']}] {p['Title']} (ID:{p['P_ID']})": p['P_ID'] for p in patents}
     sel_label  = st.selectbox("Select Patent", list(patent_map.keys()))
     p_id       = patent_map[sel_label]
-
+ 
     reviewers_df = df_from_query(conn,
         "SELECT R_ID, Name, Email, Designation FROM Reviewers WHERE Is_Active=TRUE ORDER BY Name",
         columns=["R_ID","Name","Email","Designation"])
-
+ 
     if reviewers_df.empty:
         st.warning("No active reviewers available. Register a reviewer first."); return
-
+ 
     rev_options = {f"{r['Name']} — {r['Designation']} ({r['Email']})": r['R_ID']
                    for _, r in reviewers_df.iterrows()}
     chosen = st.multiselect("Select reviewers to assign", list(rev_options.keys()))
-
+ 
     if st.button("✅ Assign Selected Reviewers"):
         if not chosen:
             st.warning("Please select at least one reviewer."); return
@@ -911,7 +943,7 @@ def admin_assign_reviewers(conn):
             st.success(msg); st.rerun()
         except Exception as e:
             conn.rollback(); st.error(f"Assignment failed: {e}")
-
+ 
     st.markdown("**Current Assignments for this Patent:**")
     df_asgn = df_from_query(conn, """
         SELECT PR.R_ID, PR.Reviewer_Name, PR.Assignment_Date, PR.Review_Status, PR.Review_Date, PR.Decision
@@ -921,28 +953,28 @@ def admin_assign_reviewers(conn):
         st.dataframe(df_asgn, use_container_width=True, hide_index=True)
     else:
         st.info("No reviewers assigned to this patent yet.")
-
-
+ 
+ 
 # ─── ADMIN: UPDATE STATUS ────────────────────────────────────────────────────
-
+ 
 def admin_update_patent_status(conn):
     st.markdown("<h1>Update Patent Status</h1>", unsafe_allow_html=True)
-
+ 
     patents = get_patent_list(conn)
     if not patents:
         st.info("No patents found."); return
-
+ 
     patent_map  = {f"[{p['Status']}] {p['Title']} (ID:{p['P_ID']})": p['P_ID'] for p in patents}
     sel_label   = st.selectbox("Select Patent", list(patent_map.keys()))
     p_id        = patent_map[sel_label]
-
+ 
     cur = conn.cursor()
     cur.execute("SELECT Status, Title, Filing_Date FROM Patents WHERE P_ID=%s", (p_id,))
     row = cur.fetchone()
     if not row:
         st.error("Patent not found."); return
     cur_status, title, filing = row
-
+ 
     st.markdown(f"""
     <div class="card" style="margin-bottom:1rem;">
         <p style="color:#8899aa; font-size:0.82rem; margin:0 0 4px;">Selected Patent</p>
@@ -950,16 +982,16 @@ def admin_update_patent_status(conn):
         <p style="color:#8899aa; font-size:0.82rem; margin:0;">Filed: {filing} &nbsp;|&nbsp; Current Status: {cur_status}</p>
     </div>
     """, unsafe_allow_html=True)
-
+ 
     new_status = st.selectbox("Set New Status",
         ["Pending","Under Review","In Progress","Approved","Rejected","Granted","Expired","Withdrawn"],
         index=["Pending","Under Review","In Progress","Approved","Rejected","Granted","Expired","Withdrawn"]
               .index(cur_status) if cur_status in ["Pending","Under Review","In Progress","Approved","Rejected","Granted","Expired","Withdrawn"] else 0)
-
+ 
     if new_status == cur_status:
         st.info("Select a different status to update.")
         return
-
+ 
     if st.button(f"🔄 Change Status → {new_status}"):
         try:
             cur2 = conn.cursor()
@@ -969,21 +1001,21 @@ def admin_update_patent_status(conn):
             st.rerun()
         except Exception as e:
             conn.rollback(); st.error(f"Update failed: {e}")
-
-
+ 
+ 
 # ─── ADMIN: DELETE RECORDS ───────────────────────────────────────────────────
-
+ 
 def admin_delete_records(conn):
     st.markdown("<h1>Delete Records</h1>", unsafe_allow_html=True)
     st.warning("⚠️ Deletions are permanent. Cascading FKs will remove linked data.")
-
+ 
     delete_option = st.selectbox("Select Record Type to Delete", [
         "Delete Patent", "Delete Inventor", "Delete Reviewer",
         "Delete Review Assignment", "Delete Opposition", "Delete Renewal", "Delete Cost Entry"
     ])
-
+ 
     st.markdown('<div class="danger-zone">', unsafe_allow_html=True)
-
+ 
     if delete_option == "Delete Patent":
         df = df_from_query(conn, "SELECT P_ID, Title, Status FROM Patents ORDER BY P_ID")
         if df.empty: st.info("No patents."); return
@@ -997,7 +1029,7 @@ def admin_delete_records(conn):
                 conn.commit(); st.success(f"Patent deleted (cascaded)."); st.rerun()
             except Exception as e:
                 conn.rollback(); st.error(f"Delete failed: {e}")
-
+ 
     elif delete_option == "Delete Inventor":
         df = df_from_query(conn, "SELECT I_ID, Name, Email FROM Inventors ORDER BY I_ID")
         if df.empty: st.info("No inventors."); return
@@ -1011,7 +1043,7 @@ def admin_delete_records(conn):
                 conn.commit(); st.success("Inventor deleted."); st.rerun()
             except Exception as e:
                 conn.rollback(); st.error(f"Delete failed: {e}")
-
+ 
     elif delete_option == "Delete Reviewer":
         df = df_from_query(conn, "SELECT R_ID, Name, Email FROM Reviewers ORDER BY R_ID")
         if df.empty: st.info("No reviewers."); return
@@ -1025,7 +1057,7 @@ def admin_delete_records(conn):
                 conn.commit(); st.success("Reviewer deleted."); st.rerun()
             except Exception as e:
                 conn.rollback(); st.error(f"Delete failed: {e}")
-
+ 
     elif delete_option == "Delete Review Assignment":
         df = df_from_query(conn, """
             SELECT PR.P_ID, P.Title, PR.R_ID, PR.Reviewer_Name, PR.Review_Status
@@ -1043,7 +1075,7 @@ def admin_delete_records(conn):
                 conn.commit(); st.success("Assignment deleted."); st.rerun()
             except Exception as e:
                 conn.rollback(); st.error(f"Delete failed: {e}")
-
+ 
     elif delete_option == "Delete Opposition":
         df = df_from_query(conn, "SELECT O_ID, Email, Patent_Title, O_Date FROM Patents_Opposition ORDER BY O_Date DESC")
         if df.empty: st.info("No oppositions."); return
@@ -1058,7 +1090,7 @@ def admin_delete_records(conn):
                 conn.commit(); st.success("Opposition deleted."); st.rerun()
             except Exception as e:
                 conn.rollback(); st.error(f"Delete failed: {e}")
-
+ 
     elif delete_option == "Delete Renewal":
         df = df_from_query(conn, """
             SELECT RN.R_No, RN.P_ID, P.Title, RN.R_Date, RN.Fee_Status, RN.Expiry_Date
@@ -1076,7 +1108,7 @@ def admin_delete_records(conn):
                 conn.commit(); st.success("Renewal deleted."); st.rerun()
             except Exception as e:
                 conn.rollback(); st.error(f"Delete failed: {e}")
-
+ 
     elif delete_option == "Delete Cost Entry":
         df = df_from_query(conn, """
             SELECT C.Cost_ID, P.Title, C.Cost_Type, C.Amount, C.Date_Paid
@@ -1094,12 +1126,12 @@ def admin_delete_records(conn):
                 conn.commit(); st.success("Cost entry deleted."); st.rerun()
             except Exception as e:
                 conn.rollback(); st.error(f"Delete failed: {e}")
-
+ 
     st.markdown('</div>', unsafe_allow_html=True)
-
-
+ 
+ 
 # ─── ADMIN: AUDIT LOG (NEW) ──────────────────────────────────────────────────
-
+ 
 def admin_audit_log(conn):
     st.markdown("<h1>Status Audit Log</h1>", unsafe_allow_html=True)
     st.caption("Automatically recorded by the `after_patent_status_update` trigger.")
@@ -1116,15 +1148,15 @@ def admin_audit_log(conn):
             st.info("No status changes recorded yet. Update a patent's status to generate an audit entry.")
     except Exception as e:
         st.error(f"Could not load audit log: {e}")
-
-
+ 
+ 
 # ─── ADMIN: COSTS & RENEWALS (NEW) ───────────────────────────────────────────
-
+ 
 def admin_costs_renewals(conn):
     st.markdown("<h1>Costs & Renewals</h1>", unsafe_allow_html=True)
-
+ 
     tab1, tab2 = st.tabs(["💰 Costs", "🔄 Renewals"])
-
+ 
     with tab1:
         df_c = df_from_query(conn, """
             SELECT C.Cost_ID, P.P_ID, P.Title, C.Cost_Type, C.Amount, C.Date_Paid
@@ -1136,7 +1168,7 @@ def admin_costs_renewals(conn):
             st.dataframe(df_c, use_container_width=True, hide_index=True)
         else:
             st.info("No cost entries yet.")
-
+ 
         st.markdown("**Add Cost Entry**")
         patents = get_patent_list(conn)
         if patents:
@@ -1154,7 +1186,7 @@ def admin_costs_renewals(conn):
                         conn.commit(); st.success("Cost entry added."); st.rerun()
                     except Exception as e:
                         conn.rollback(); st.error(f"Failed: {e}")
-
+ 
     with tab2:
         df_r = df_from_query(conn, """
             SELECT RN.R_No, P.Title, RN.R_Date, RN.Fee_Status, RN.Expiry_Date,
@@ -1173,7 +1205,7 @@ def admin_costs_renewals(conn):
             st.dataframe(df_r, use_container_width=True, hide_index=True)
         else:
             st.info("No renewals recorded yet.")
-
+ 
         st.markdown("**Add Renewal Record**")
         patents = get_patent_list(conn)
         if patents:
@@ -1194,13 +1226,13 @@ def admin_costs_renewals(conn):
                             conn.commit(); st.success("Renewal added."); st.rerun()
                         except Exception as e:
                             conn.rollback(); st.error(f"Failed: {e}")
-
-
+ 
+ 
 # ─── PATENT AGE CALCULATOR ───────────────────────────────────────────────────
-
+ 
 def age_calculator_ui(conn, allow_inventor=False):
     st.markdown("<h1>Patent Age Calculator</h1>", unsafe_allow_html=True)
-
+ 
     if allow_inventor and st.session_state.get("role") == "Inventor" and st.session_state.get("user_id"):
         cur = conn.cursor(dictionary=True)
         cur.execute("""
@@ -1215,15 +1247,15 @@ def age_calculator_ui(conn, allow_inventor=False):
         patents = get_patent_list(conn)
         if not patents:
             st.info("No patents available."); return
-
+ 
     mapping = {f"{p['Title']} (ID:{p['P_ID']})": p for p in patents}
     selected = st.selectbox("Select Patent", list(mapping.keys()))
     rec      = mapping[selected]
     filing   = rec.get("Filing_Date")
-
+ 
     if not filing:
         st.error("Filing date missing for this patent."); return
-
+ 
     if isinstance(filing, str):
         try:   filing_date = datetime.strptime(filing, "%Y-%m-%d").date()
         except: st.error("Invalid filing date format."); return
@@ -1231,18 +1263,18 @@ def age_calculator_ui(conn, allow_inventor=False):
     elif isinstance(filing, date):     filing_date = filing
     else:
         st.error("Unrecognized filing date format."); return
-
+ 
     today  = date.today()
     if filing_date > today:
         st.error("Filing date is in the future. Please check the record."); return
-
+ 
     years   = today.year  - filing_date.year
     months  = today.month - filing_date.month
     days_r  = today.day   - filing_date.day
     if days_r  < 0: months -= 1
     if months  < 0: years  -= 1; months += 12
     total_days = (today - filing_date).days
-
+ 
     # Also call the SQL function
     sql_age = None
     try:
@@ -1252,7 +1284,7 @@ def age_calculator_ui(conn, allow_inventor=False):
         if row: sql_age = float(row[0])
     except Exception:
         pass
-
+ 
     st.markdown(f"""
     <div class="card">
         <h3 style="color:#c8a96e; margin-top:0;">{rec['Title']}</h3>
@@ -1268,18 +1300,18 @@ def age_calculator_ui(conn, allow_inventor=False):
         </div>
     </div>
     """, unsafe_allow_html=True)
-
-
+ 
+ 
 # ─── DOMAIN PROCEDURE ────────────────────────────────────────────────────────
-
+ 
 def domain_procedure_ui(conn):
     st.markdown("<h1>Get Patents by Domain</h1>", unsafe_allow_html=True)
     st.caption("Calls the stored procedure `GetPatentsByDomain`.")
-
+ 
     domains = get_domains(conn)
     if not domains:
         st.info("No domains found."); return
-
+ 
     selected_domain = st.selectbox("Select Domain", domains)
     if st.button("▶ Run Procedure"):
         cur = conn.cursor()
@@ -1305,13 +1337,13 @@ def domain_procedure_ui(conn):
                 st.dataframe(df, use_container_width=True, hide_index=True)
             else:
                 st.info(f"No patents found in domain: {selected_domain}")
-
+ 
     if st.button("← Back", key="domain_back"):
-        st.session_state._guest_page = None; st.rerun()
-
-
+        clear_guest_nav(); st.rerun()
+ 
+ 
 # ─── JOIN QUERY VIEWER ───────────────────────────────────────────────────────
-
+ 
 def join_query_view(conn):
     st.markdown("<h1>Join Query Viewer</h1>", unsafe_allow_html=True)
     st.caption("Patents joined with their assigned reviewers and review status.")
@@ -1331,11 +1363,11 @@ def join_query_view(conn):
     except Exception as e:
         st.error(f"Join query failed: {e}")
     if st.button("← Back", key="join_back"):
-        st.session_state._guest_page = None; st.rerun()
-
-
+        clear_guest_nav(); st.rerun()
+ 
+ 
 # ─── NESTED QUERY VIEWER ─────────────────────────────────────────────────────
-
+ 
 def nested_query_view(conn):
     st.markdown("<h1>Nested Query Viewer</h1>", unsafe_allow_html=True)
     st.caption("Reviewers who have reviewed at least one **Granted** patent (nested subquery).")
@@ -1356,11 +1388,11 @@ def nested_query_view(conn):
     except Exception as e:
         st.error(f"Nested query failed: {e}")
     if st.button("← Back", key="nested_back"):
-        st.session_state._guest_page = None; st.rerun()
-
-
+        clear_guest_nav(); st.rerun()
+ 
+ 
 # ─── AGGREGATE QUERY VIEWER ──────────────────────────────────────────────────
-
+ 
 def aggregate_query_view(conn):
     st.markdown("<h1>Aggregate Query Viewer</h1>", unsafe_allow_html=True)
     st.caption("Patents with **2 or more paid renewals** (GROUP BY + HAVING aggregate).")
@@ -1385,37 +1417,37 @@ def aggregate_query_view(conn):
     except Exception as e:
         st.error(f"Aggregate query failed: {e}")
     if st.button("← Back", key="agg_back"):
-        st.session_state._guest_page = None; st.rerun()
-
-
+        clear_guest_nav(); st.rerun()
+ 
+ 
 # ─── INVENTOR PAGES ──────────────────────────────────────────────────────────
-
+ 
 def inventor_overview(conn):
     inv_id = st.session_state.user_id
     st.markdown(f"<h1>Welcome, {st.session_state.username}</h1>", unsafe_allow_html=True)
-
+ 
     if not inv_id:
         st.error("Session error — please log in again."); return
-
+ 
     cur = conn.cursor()
     cur.execute("SELECT COUNT(DISTINCT IP.P_ID) FROM Inventor_Patents IP WHERE IP.I_ID = %s", (inv_id,))
     total = cur.fetchone()[0]
-
+ 
     cur.execute("SELECT COUNT(DISTINCT IP.P_ID) FROM Inventor_Patents IP JOIN Patents P ON IP.P_ID=P.P_ID WHERE IP.I_ID=%s AND P.Status='Granted'", (inv_id,))
     granted = cur.fetchone()[0]
-
+ 
     cur.execute("SELECT COUNT(DISTINCT IP.P_ID) FROM Inventor_Patents IP JOIN Patents P ON IP.P_ID=P.P_ID WHERE IP.I_ID=%s AND P.Status='Pending'", (inv_id,))
     pending = cur.fetchone()[0]
-
+ 
     c1, c2, c3 = st.columns(3)
     c1.metric("My Patents", total)
     c2.metric("Granted",    granted)
     c3.metric("Pending",    pending)
-
+ 
     st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
     inventor_my_patents(conn)
-
-
+ 
+ 
 def inventor_my_patents(conn):
     if not st.session_state.user_id:
         st.info("No active inventor session."); return
@@ -1433,7 +1465,7 @@ def inventor_my_patents(conn):
         return
     df = pd.DataFrame(rows)
     st.dataframe(df, use_container_width=True, hide_index=True)
-
+ 
     # Patent details expander
     p_map = {f"{r['Title']} (ID:{r['P_ID']})": r['P_ID'] for r in rows}
     sel = st.selectbox("View Patent Details", list(p_map.keys()), key="inv_detail_sel")
@@ -1448,14 +1480,14 @@ def inventor_my_patents(conn):
             st.dataframe(df_rev, use_container_width=True, hide_index=True)
         else:
             st.info("No reviewer assigned to this patent yet.")
-
-
+ 
+ 
 def inventor_add_patent(conn):
     st.markdown("<h1>File a New Patent</h1>", unsafe_allow_html=True)
-
+ 
     if not st.session_state.user_id:
         st.error("Session error — please log in again."); return
-
+ 
     with st.form("add_patent", clear_on_submit=False):
         title        = st.text_input("Patent Title *")
         description  = st.text_area("Abstract / Description *", height=130,
@@ -1467,9 +1499,9 @@ def inventor_add_patent(conn):
         filing_date  = c3.date_input("Filing Date *", value=date.today())
         appl_name    = c4.text_input("Applicant Name / Organisation *")
         submitted    = st.form_submit_button("📄 Submit Patent Application", use_container_width=True)
-
+ 
     if not submitted: return
-
+ 
     errors = []
     if not title.strip():       errors.append("Patent Title is required.")
     if not description.strip(): errors.append("Description is required.")
@@ -1477,11 +1509,11 @@ def inventor_add_patent(conn):
     if not domain.strip():      errors.append("Technical Domain is required.")
     if not appl_name.strip():   errors.append("Applicant Name is required.")
     if filing_date > date.today(): errors.append("Filing date cannot be in the future.")
-
+ 
     if errors:
         for e in errors: st.error(e)
         return
-
+ 
     try:
         cur = conn.cursor()
         # Duplicate title check
@@ -1502,32 +1534,32 @@ def inventor_add_patent(conn):
     except Exception as e:
         conn.rollback()
         st.error(f"Failed to file patent: {e}")
-
-
+ 
+ 
 # ─── REVIEWER PAGES ──────────────────────────────────────────────────────────
-
+ 
 def reviewer_overview(conn):
     r_id = st.session_state.user_id
     st.markdown(f"<h1>Welcome, {st.session_state.username}</h1>", unsafe_allow_html=True)
-
+ 
     if not r_id:
         st.error("Session error."); return
-
+ 
     cur = conn.cursor()
     cur.execute("SELECT COUNT(*) FROM Patent_Reviewers WHERE R_ID=%s", (r_id,))
     total = cur.fetchone()[0]
     cur.execute("SELECT COUNT(*) FROM Patent_Reviewers WHERE R_ID=%s AND Review_Status='Completed'", (r_id,))
     done = cur.fetchone()[0]
-
+ 
     c1, c2, c3 = st.columns(3)
     c1.metric("Total Assigned",  total)
     c2.metric("Completed",       done)
     c3.metric("Pending",         total - done)
-
+ 
     st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
     reviewer_assigned_reviews(conn)
-
-
+ 
+ 
 def reviewer_assigned_reviews(conn):
     if not st.session_state.user_id:
         st.info("No reviewer session."); return
@@ -1541,29 +1573,29 @@ def reviewer_assigned_reviews(conn):
         WHERE PR.R_ID = %s ORDER BY PR.Assignment_Date DESC
     """, (r_id,))
     rows = cur.fetchall() or []
-
+ 
     if not rows:
         st.info("No patents assigned to you yet."); return
-
+ 
     pending = [r for r in rows if r.get("Review_Status") != "Completed"]
     completed = [r for r in rows if r.get("Review_Status") == "Completed"]
-
+ 
     st.metric("Pending Reviews", len(pending))
     st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-
+ 
     if pending:
         st.markdown('<hr class="styled-hr">', unsafe_allow_html=True)
         st.markdown("### Submit a Review")
         opts = {f"{p['Title']} (P:{p['P_ID']})": p for p in pending}
         sel  = st.selectbox("Select pending patent", list(opts.keys()))
         rec  = opts[sel]
-
+ 
         with st.form("review_submit", clear_on_submit=True):
             decision = st.selectbox("Decision *", ["Approved", "Rejected", "Needs Revision"])
             comments = st.text_area("Review Comments *", height=120,
                                     placeholder="Provide detailed justification…")
             submit   = st.form_submit_button("Submit Review", use_container_width=True)
-
+ 
         if submit:
             if not comments.strip():
                 st.error("Comments are required before submitting a review."); return
@@ -1587,8 +1619,8 @@ def reviewer_assigned_reviews(conn):
                 conn.rollback(); st.error(f"Failed to submit review: {e}")
     else:
         st.success("🎉 All assigned reviews are complete!")
-
-
+ 
+ 
 def reviewer_history(conn):
     if not st.session_state.user_id:
         st.info("No reviewer session."); return
@@ -1610,7 +1642,7 @@ def reviewer_history(conn):
     st.metric("Completed Reviews", len(rows))
     df = pd.DataFrame(rows)
     st.dataframe(df, use_container_width=True, hide_index=True)
-
+ 
     # Decision breakdown chart
     dec_counts = df["Decision"].value_counts().reset_index()
     dec_counts.columns = ["Decision", "Count"]
@@ -1620,18 +1652,18 @@ def reviewer_history(conn):
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", font_color="#e8e4dc",
                       title_font_color="#c8a96e")
     st.plotly_chart(fig, use_container_width=True)
-
-
+ 
+ 
 # ─── LOGOUT ──────────────────────────────────────────────────────────────────
-
+ 
 def logout():
     for k in list(st.session_state.keys()):
         del st.session_state[k]
     init_state()
-
-
+ 
+ 
 # ─── MAIN ────────────────────────────────────────────────────────────────────
-
+ 
 def main():
     conn = get_db_connection()
     if not conn:
@@ -1642,14 +1674,14 @@ def main():
         </div>
         """, unsafe_allow_html=True)
         return
-
+ 
     if not st.session_state.logged_in:
         render_guest_shell(conn)
     else:
         render_logged_in_shell(conn)
-
+ 
     conn.close()
-
-
+ 
+ 
 if __name__ == "__main__":
     main()

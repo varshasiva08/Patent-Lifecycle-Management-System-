@@ -36,22 +36,6 @@ Built with **MySQL**, **Python**, and **Streamlit**, showcasing advanced databas
 4. **Join Query** — Patents joined with reviewers and decisions
 5. **Nested Query** — Reviewers who reviewed Granted patents (double subquery)
 6. **Aggregate Query** — Patents with ≥ 2 paid renewals (GROUP BY + HAVING)
-
-### UI & Edge-Case Improvements (v2)
-- ✅ Email format validation on all forms
-- ✅ Password minimum length (6 chars) + confirm match
-- ✅ Duplicate email detection on register
-- ✅ Duplicate patent title warning on file
-- ✅ Future filing date blocked
-- ✅ Future expiry-before-renewal-date check
-- ✅ Reviewer comments required with minimum length
-- ✅ DB rollback on all write failures
-- ✅ `Patent_Costs` / `Costs` table name inconsistency fixed
-- ✅ Graceful stored procedure fallback
-- ✅ Safe aggregate query with parameterised IN clause
-- ✅ Overdue & due-soon renewal alerts
-- ✅ Polished dark-gold UI with Google Fonts
-
 ---
 
 ## Setup
@@ -86,32 +70,6 @@ conn = mysql.connector.connect(
 ### 4 — Run
 ```bash
 streamlit run app.py
-```
-
----
-
-## Default Login Credentials
-
-| Role | Email | Password |
-|:-----|:------|:---------|
-| Admin | `admin@system.com` | `admin123` |
-| Inventor | `e.reed@qii.com` | `inv123` |
-| Reviewer | `alan@iii.com` | `rev123` |
-
----
-
-## Database Schema
-
-```
-Patents ──< Patent_Reviewers >── Reviewers
-   │
-   ├──< Inventor_Patents >── Inventors
-   ├──< Costs
-   ├──< Renewals
-   ├──< Patent_Stages
-   └──< Patent_Status_Audit  (written by trigger)
-
-Patents_Opposition  (standalone, linked by title)
 ```
 
 ---

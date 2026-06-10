@@ -243,7 +243,7 @@ def get_db_connection():
         conn = mysql.connector.connect(
             host="localhost",
             user="root",
-            password="svarsha08112005",   # ← update your password here
+            password="enter_your_pswd",   # ← update your password here
             database="patent_system",
             autocommit=False,
             connection_timeout=10,
